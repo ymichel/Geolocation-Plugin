@@ -35,6 +35,24 @@ msgstr "Hoogteprofiel"
 msgid "Link to the external map"
 msgstr "Link naar de externe kaart"
 
+msgid "Line with the location"
+msgstr "Regel met de locatie"
+
+msgid "Default text"
+msgstr "Standaardtekst"
+
+msgid "Own text"
+msgstr "Eigen tekst"
+
+msgid "Only the address"
+msgstr "Alleen het adres"
+
+msgid "No line"
+msgstr "Geen regel"
+
+msgid "Shown before the address, e.g. \"Event in\". Empty: the text of the plugin settings."
+msgstr "Staat vóór het adres, bijv. \"Evenement in\". Leeg: de tekst uit de plugin-instellingen."
+
 msgid "Show"
 msgstr "Tonen"
 
@@ -73,6 +91,42 @@ msgstr "Tags"
 
 msgid "Leave both empty to show all posts with a location."
 msgstr "Laat beide leeg om alle berichten met een locatie te tonen."
+
+msgid "Period"
+msgstr "Periode"
+
+msgid "Chooses the posts by their publication date."
+msgstr "Kiest de berichten op hun publicatiedatum."
+
+msgid "All posts"
+msgstr "Alle berichten"
+
+msgid "From a date to a date"
+msgstr "Van datum tot datum"
+
+msgid "This year"
+msgstr "Dit jaar"
+
+msgid "Last year"
+msgstr "Vorig jaar"
+
+msgid "The last days"
+msgstr "De laatste dagen"
+
+msgid "From"
+msgstr "Van"
+
+msgid "To"
+msgstr "Tot en met"
+
+msgid "Both days are included. Leave a field empty to set no limit on that side."
+msgstr "Beide dagen tellen mee. Laat een veld leeg om aan die kant geen grens te stellen."
+
+msgid "Number of days"
+msgstr "Aantal dagen"
+
+msgid "Today is included."
+msgstr "Vandaag telt mee."
 
 msgid "Map"
 msgstr "Kaart"
@@ -194,8 +248,8 @@ msgstr "Hoogte van de kaart in pixels."
 msgid "Fixed zoom level from 1 to 19. Without it the map is fitted to the markers."
 msgstr "Vast zoomniveau van 1 tot 19. Zonder dit attribuut wordt de kaart aangepast aan de markers."
 
-msgid "Insert the block \"Geolocation Map\" into a page or a post to show a map with the locations of your posts. In the settings of the block you choose categories and tags, the size of the map, a fixed zoom level and the route between the locations."
-msgstr "Voeg het blok \"Geolocation-kaart\" in een pagina of een bericht in om een kaart met de locaties van je berichten te tonen. In de instellingen van het blok kies je categorieën en tags, de grootte van de kaart, een vast zoomniveau en de route tussen de locaties."
+msgid "Insert the block \"Geolocation Map\" into a page or a post to show a map with the locations of your posts. In the settings of the block you choose categories, tags and a period, the size of the map, a fixed zoom level and the route between the locations."
+msgstr "Voeg het blok \"Geolocation-kaart\" in een pagina of een bericht in om een kaart met de locaties van je berichten te tonen. In de instellingen van het blok kies je categorieën, tags en een periode, de grootte van de kaart, een vast zoomniveau en de route tussen de locaties."
 
 msgid "A page can contain several maps."
 msgstr "Een pagina kan meerdere kaarten bevatten."
@@ -271,6 +325,15 @@ msgstr "Alle attributen worden uitgelegd onder \"Hulp\" rechtsboven op deze pagi
 
 msgid "How would you like your geolocation to be displayed?"
 msgstr "Hoe wil je dat je geolocatie wordt weergegeven?"
+
+msgid "Default: \"Posted from\" and the address"
+msgstr "Standaard: \"Geplaatst vanuit\" en het adres"
+
+msgid "Own text before the address:"
+msgstr "Eigen tekst vóór het adres:"
+
+msgid "Without a line only the map is shown; a location shown as text or link keeps the address."
+msgstr "Zonder regel wordt alleen de kaart getoond; een locatie als tekst of link houdt het adres."
 
 msgid "Featured image"
 msgstr "Uitgelichte afbeelding"

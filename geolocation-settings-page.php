@@ -34,7 +34,7 @@ function geolocation_add_help_tab(): void {
 	);
 
 	// The blocks are the way to place maps.
-	$maps  = '<p>' . esc_html__( 'Insert the block "Geolocation Map" into a page or a post to show a map with the locations of your posts. In the settings of the block you choose categories and tags, the size of the map, a fixed zoom level and the route between the locations.', 'geolocation' ) . ' ' . esc_html__( 'A page can contain several maps.', 'geolocation' ) . '</p>';
+	$maps  = '<p>' . esc_html__( 'Insert the block "Geolocation Map" into a page or a post to show a map with the locations of your posts. In the settings of the block you choose categories, tags and a period, the size of the map, a fixed zoom level and the route between the locations.', 'geolocation' ) . ' ' . esc_html__( 'A page can contain several maps.', 'geolocation' ) . '</p>';
 	$maps .= '<p>' . esc_html__( 'The route follows the publication dates of the posts, oldest first. Choose a category to show the route of a single trip.', 'geolocation' ) . '</p>';
 	$maps .= '<p>' . esc_html__( 'A post can carry the track of a GPX file, chosen in the Geolocation box of the editor. A map with a route draws these tracks as recorded and the gaps between them as dashed lines.', 'geolocation' ) . '</p>';
 	$maps .= '<p>' . esc_html__( 'In a post the block "Post Location" shows its location wherever you place it. The automatic output before or after the post is then omitted.', 'geolocation' ) . '</p>';
@@ -200,6 +200,22 @@ function geolocation_settings_page(): void {
 					<label for="geolocation_map_display_link"><?php esc_html_e( 'Simple link w/hover.', 'geolocation' ); ?></label><br />
 					<input type="radio" id="geolocation_map_display_map" name="geolocation_map_display" value="map" <?php checked( get_option( 'geolocation_map_display' ), 'map' ); ?>>
 					<label for="geolocation_map_display_map"><?php esc_html_e( 'Simple map (static).', 'geolocation' ); ?></label><br />
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Line with the location', 'geolocation' ); ?></th>
+				<td class="location-line">
+					<?php $geolocation_line = geolocation_sanitize_location_line( get_option( 'geolocation_location_line' ) ); ?>
+					<input type="radio" id="geolocation_location_line_default" name="geolocation_location_line" value="default" <?php checked( $geolocation_line, 'default' ); ?>>
+					<label for="geolocation_location_line_default"><?php esc_html_e( 'Default: "Posted from" and the address', 'geolocation' ); ?></label><br />
+					<input type="radio" id="geolocation_location_line_custom" name="geolocation_location_line" value="custom" <?php checked( $geolocation_line, 'custom' ); ?>>
+					<label for="geolocation_location_line_custom"><?php esc_html_e( 'Own text before the address:', 'geolocation' ); ?></label>
+					<input type="text" id="geolocation_location_text" name="geolocation_location_text" class="regular-text" value="<?php echo esc_attr( (string) get_option( 'geolocation_location_text' ) ); ?>" aria-label="<?php esc_attr_e( 'Own text', 'geolocation' ); ?>" /><br />
+					<input type="radio" id="geolocation_location_line_address" name="geolocation_location_line" value="address" <?php checked( $geolocation_line, 'address' ); ?>>
+					<label for="geolocation_location_line_address"><?php esc_html_e( 'Only the address', 'geolocation' ); ?></label><br />
+					<input type="radio" id="geolocation_location_line_none" name="geolocation_location_line" value="none" <?php checked( $geolocation_line, 'none' ); ?>>
+					<label for="geolocation_location_line_none"><?php esc_html_e( 'No line', 'geolocation' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Without a line only the map is shown; a location shown as text or link keeps the address.', 'geolocation' ); ?></p>
 				</td>
 			</tr>
 			<tr>

@@ -35,6 +35,24 @@ msgstr "Perfil de elevação"
 msgid "Link to the external map"
 msgstr "Link para o mapa externo"
 
+msgid "Line with the location"
+msgstr "Linha com a localização"
+
+msgid "Default text"
+msgstr "Texto padrão"
+
+msgid "Own text"
+msgstr "Texto próprio"
+
+msgid "Only the address"
+msgstr "Só o endereço"
+
+msgid "No line"
+msgstr "Nenhuma linha"
+
+msgid "Shown before the address, e.g. \"Event in\". Empty: the text of the plugin settings."
+msgstr "Mostrado antes do endereço, p. ex. \"Evento em\". Vazio: o texto das configurações do plugin."
+
 msgid "Show"
 msgstr "Exibir"
 
@@ -73,6 +91,42 @@ msgstr "Tags"
 
 msgid "Leave both empty to show all posts with a location."
 msgstr "Deixe ambos vazios para exibir todos os posts com localização."
+
+msgid "Period"
+msgstr "Período"
+
+msgid "Chooses the posts by their publication date."
+msgstr "Escolhe os posts pela data de publicação."
+
+msgid "All posts"
+msgstr "Todos os posts"
+
+msgid "From a date to a date"
+msgstr "De uma data a outra"
+
+msgid "This year"
+msgstr "Este ano"
+
+msgid "Last year"
+msgstr "Ano passado"
+
+msgid "The last days"
+msgstr "Os últimos dias"
+
+msgid "From"
+msgstr "De"
+
+msgid "To"
+msgstr "Até"
+
+msgid "Both days are included. Leave a field empty to set no limit on that side."
+msgstr "Os dois dias estão incluídos. Deixe um campo vazio para não definir limite desse lado."
+
+msgid "Number of days"
+msgstr "Número de dias"
+
+msgid "Today is included."
+msgstr "Hoje está incluído."
 
 msgid "Map"
 msgstr "Mapa"
@@ -194,8 +248,8 @@ msgstr "Altura do mapa em pixels."
 msgid "Fixed zoom level from 1 to 19. Without it the map is fitted to the markers."
 msgstr "Nível de zoom fixo de 1 a 19. Sem ele, o mapa é ajustado aos marcadores."
 
-msgid "Insert the block \"Geolocation Map\" into a page or a post to show a map with the locations of your posts. In the settings of the block you choose categories and tags, the size of the map, a fixed zoom level and the route between the locations."
-msgstr "Insira o bloco \"Mapa do Geolocation\" em uma página ou em um post para mostrar um mapa com as localizações dos seus posts. Nas configurações do bloco você escolhe categorias e tags, o tamanho do mapa, um nível de zoom fixo e a rota entre as localizações."
+msgid "Insert the block \"Geolocation Map\" into a page or a post to show a map with the locations of your posts. In the settings of the block you choose categories, tags and a period, the size of the map, a fixed zoom level and the route between the locations."
+msgstr "Insira o bloco \"Mapa do Geolocation\" em uma página ou em um post para mostrar um mapa com as localizações dos seus posts. Nas configurações do bloco você escolhe categorias, tags e um período, o tamanho do mapa, um nível de zoom fixo e a rota entre as localizações."
 
 msgid "A page can contain several maps."
 msgstr "Uma página pode conter vários mapas."
@@ -271,6 +325,15 @@ msgstr "Todos os atributos são explicados em \"Ajuda\", no canto superior direi
 
 msgid "How would you like your geolocation to be displayed?"
 msgstr "Como você quer que sua geolocalização seja exibida?"
+
+msgid "Default: \"Posted from\" and the address"
+msgstr "Padrão: \"Publicado de\" e o endereço"
+
+msgid "Own text before the address:"
+msgstr "Texto próprio antes do endereço:"
+
+msgid "Without a line only the map is shown; a location shown as text or link keeps the address."
+msgstr "Sem linha, só o mapa é mostrado; uma localização mostrada como texto ou link mantém o endereço."
 
 msgid "Featured image"
 msgstr "Imagem destacada"

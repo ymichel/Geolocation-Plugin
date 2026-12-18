@@ -479,6 +479,143 @@ class GeolocationTest extends TestCase {
 	}
 
 	/**
+	 * The line with the location follows the setting unless the block overrules it.
+	 *
+	 * @return void
+	 */
+	public function test_location_line() {
+		$address = 'Köln, NRW, Deutschland';
+		$this->assertSame( 'Posted from Köln, NRW, Deutschland.', geolocation_location_line( $address, 'plain' ) );
+		$this->assertSame( 'Posted from Köln, NRW, Deutschland:', geolocation_location_line( $address, 'map', 'default' ) );
+		$this->assertSame( 'Event in Köln, NRW, Deutschland', geolocation_location_line( $address, 'map', 'custom', ' Event in ' ) );
+		$this->assertSame( $address, geolocation_location_line( $address, 'map', 'address' ) );
+		$this->assertSame( '', geolocation_location_line( $address, 'map', 'none' ) );
+		// Text and link need words.
+		$this->assertSame( $address, geolocation_location_line( $address, 'link', 'none' ) );
+		$this->assertSame( 'a &amp; b Köln', geolocation_location_line( 'Köln', 'map', 'custom', 'a & b' ) );
+
+		$GLOBALS['geolocation_test_options']['geolocation_location_line'] = 'custom';
+		$GLOBALS['geolocation_test_options']['geolocation_location_text'] = 'Seen in';
+		try {
+			$this->assertSame( 'Seen in Köln', geolocation_location_line( 'Köln', 'map' ) );
+			$this->assertSame( 'Seen in Köln', geolocation_location_line( 'Köln', 'map', 'unknown' ) );
+			// The block's own text wins; without one the text of the settings is used.
+			$this->assertSame( 'Event in Köln', geolocation_location_line( 'Köln', 'map', 'custom', 'Event in' ) );
+			$this->assertSame( 'Seen in Köln', geolocation_location_line( 'Köln', 'map', 'custom', '  ' ) );
+			$this->assertSame( 'Posted from Köln:', geolocation_location_line( 'Köln', 'map', 'default' ) );
+			$GLOBALS['geolocation_test_options']['geolocation_location_text'] = '';
+			$this->assertSame( 'Köln', geolocation_location_line( 'Köln', 'map' ) );
+		} finally {
+			unset( $GLOBALS['geolocation_test_options']['geolocation_location_line'], $GLOBALS['geolocation_test_options']['geolocation_location_text'] );
+		}
+		$this->assertSame( 'default', geolocation_sanitize_location_line( 'nonsense' ) );
+		$this->assertSame( 'none', geolocation_sanitize_location_line( 'none' ) );
+	}
+
+	/**
+	 * Only real days are accepted as limits of a period.
+	 *
+	 * @return void
+	 */
+	public function test_sanitize_day() {
+		$this->assertSame( '2026-12-31', geolocation_sanitize_day( '2026-12-31' ) );
+		$this->assertSame( '2028-02-29', geolocation_sanitize_day( '2028-02-29' ) );
+		foreach ( array( '', '2026-02-29', '2026-13-01', '31/12/2026', '2026-1-1', "2026-12-31\n", 'yesterday', 20261231, null, array() ) as $day ) {
+			$this->assertSame( '', geolocation_sanitize_day( $day ) );
+		}
+	}
+
+	/**
+	 * The period of the block becomes the first and the last day of publication.
+	 *
+	 * @return void
+	 */
+	public function test_get_period() {
+		$period = static fn ( array $attributes, string $today = '2026-12-17' ): string => implode( '/', geolocation_get_period( $attributes, $today ) );
+
+		// Without a period the other attributes do not count.
+		$this->assertSame( '/', $period( array() ) );
+		$this->assertSame( '/', $period( array( 'dateFrom' => '2026-01-01' ) ) );
+		$this->assertSame( '/', $period( array( 'period' => 'unknown' ) ) );
+
+		$fixed = array(
+			'period'   => 'fixed',
+			'dateFrom' => '2026-01-01',
+			'dateTo'   => '2026-06-30',
+		);
+		$this->assertSame( '2026-01-01/2026-06-30', $period( $fixed ) );
+		$this->assertSame( '2026-01-01/', $period( array_merge( $fixed, array( 'dateTo' => '' ) ) ) );
+		$this->assertSame( '/2026-06-30', $period( array_merge( $fixed, array( 'dateFrom' => 'nonsense' ) ) ) );
+
+		$this->assertSame( '2026-01-01/2026-12-31', $period( array( 'period' => 'this_year' ) ) );
+		$this->assertSame( '2025-01-01/2025-12-31', $period( array( 'period' => 'last_year' ) ) );
+		$this->assertSame( '2026-01-01/2026-12-31', $period( array( 'period' => 'last_year' ), '2027-01-01' ) );
+
+		$days = static fn ( mixed $number, string $today = '2026-12-17' ): string => $period(
+			array(
+				'period' => 'last_days',
+				'days'   => $number,
+			),
+			$today
+		);
+		$this->assertSame( '2026-12-17/2026-12-17', $days( 1 ) );
+		$this->assertSame( '2026-12-11/2026-12-17', $days( 7 ) );
+		$this->assertSame( '2028-02-29/2028-03-01', $days( 2, '2028-03-01' ) );
+		// An empty or impossible number counts as the default of 30 days.
+		$this->assertSame( '2026-11-18/2026-12-17', $days( 0 ) );
+		$this->assertSame( '2026-11-18/2026-12-17', $days( -5 ) );
+		$this->assertSame( '2026-11-18/2026-12-17', $period( array( 'period' => 'last_days' ) ) );
+	}
+
+	/**
+	 * The period belongs to the block only, the shortcode gets no new attributes.
+	 *
+	 * @return void
+	 */
+	public function test_period_only_in_block() {
+		$atts = geolocation_get_block_map_atts(
+			array(
+				'period'   => 'fixed',
+				'dateFrom' => '2026-01-01',
+				'route'    => true,
+			)
+		);
+		$this->assertSame( '2026-01-01', $atts['from'] );
+		$this->assertSame( '', $atts['to'] );
+		$this->assertSame( '1', $atts['route'] );
+		$this->assertSame( '', geolocation_get_block_map_atts( null )['from'] );
+		$this->assertArrayNotHasKey( 'from', geolocation_sanitize_map_atts( array( 'from' => '2026-01-01' ) ) );
+	}
+
+	/**
+	 * The query of an overview map only has a limit where a day is given.
+	 *
+	 * @return void
+	 */
+	public function test_page_query_args_period() {
+		$this->assertArrayNotHasKey( 'date_query', geolocation_page_query_args( array() ) );
+		$this->assertSame(
+			array(
+				array(
+					'after'     => '2026-01-01',
+					'before'    => '2026-12-31',
+					'inclusive' => true,
+				),
+			),
+			geolocation_page_query_args( array(), array(), '2026-01-01', '2026-12-31' )['date_query']
+		);
+		$this->assertSame(
+			array(
+				array(
+					'before'    => '2026-12-31',
+					'inclusive' => true,
+				),
+			),
+			geolocation_page_query_args( array(), array(), '', '2026-12-31' )['date_query']
+		);
+	}
+
+	/**
 	 * A submitted track is reduced to valid positions.
 	 *
 	 * @return void

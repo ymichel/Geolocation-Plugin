@@ -7,11 +7,13 @@ parameters:
     bootstrapFiles:
         - tests/phpstan-bootstrap.php
     ignoreErrors:
-        # WordPress takes the version of the block API as a number; the definitions used here expect text.
+        # WordPress takes the version of the block API as a number; older definitions expect text.
+        # Newer definitions accept the number, so the pattern may stay unmatched.
         -
             identifier: argument.type
             message: '#\$args of function register_block_type expects#'
             path: geolocation-block.php
+            reportUnmatched: false
     paths:
         - geolocation.php
         - geolocation-block.php

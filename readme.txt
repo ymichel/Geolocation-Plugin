@@ -4,8 +4,8 @@ Tags: map, GPS, travel, location, journey
 License: GPLv2+
 Requires at least: 6.4
 Requires PHP: 8.3
-Tested up to: 7.1
-Stable tag: 1.20.0
+Tested up to: 7.2
+Stable tag: 1.21.0
 
 Put your posts on the map: locations, routes and GPX tracks with OpenStreetMap. Privacy-friendly and made for travel blogs.
 
@@ -18,7 +18,7 @@ Made for travel blogs, and for everyone who wants to show where a story happened
 
 * **A location for every post** – search for an address, click on the map, drag the marker or use the position of your device. If a post has no location, the plugin reads it from the GPS data of the featured image.
 * **Three ways to show it** – plain text, a link that reveals a map on hover, or a map. Before the post, after it, or exactly where you place the block.
-* **Overview maps** – all posts of your blog, of a category or of a tag on one map. Popups show the featured image, the date and the excerpt; markers lying close together are grouped.
+* **Overview maps** – all posts of your blog, of a category, of a tag or of a year on one map. Popups show the featured image, the date and the excerpt; markers lying close together are grouped.
 * **Routes and GPX tracks** – connect the posts of a trip in the order they were published, and show the recorded track of a hike or a bike tour with its length, ascent, descent and elevation profile.
 * **Blocks** – two blocks with a live preview for the block editor: one for the location of a post, one for an overview map.
 * **Privacy by design** – OpenStreetMap by default, map tiles from your own server, a strict mode that falls back to text, and GPX files that never leave your computer.
@@ -62,6 +62,7 @@ Questions, problems or ideas? Open a [support request](https://github.com/ymiche
 Insert the block "Geolocation Map" into a page or a post to show a map with the locations of your posts. In the settings of the block you choose:
 
 * the categories and tags whose posts are shown
+* the period in which the posts were published: from a date to a date, this year, last year or the last days
 * the width and the height of the map
 * a fixed zoom level instead of fitting the map to the markers
 * the route: a line which connects the locations in the order of the post dates. Combine it with a category to show the route of a single trip.
@@ -81,7 +82,7 @@ A post can carry the track of a GPX file, e.g. the recording of a hike or a bike
 
 = Block "Post Location" =
 
-In a post the block "Post Location" shows the location of the post wherever you place it, as text, as link with a map on hover or as map with its own size. The editor shows a preview of the saved location. The automatic output before or after the post is omitted for posts using the block.
+In a post the block "Post Location" shows the location of the post wherever you place it, as text, as link with a map on hover or as map with its own size. The editor shows a preview of the saved location. The automatic output before or after the post is omitted for posts using the block. The line above the location, "Posted from" and the address by default, can be replaced by your own text, by the address alone or, above a map, left out; in the settings for all posts and in the block for a single post.
 
 With the position setting "Not automatically" a location is only shown in posts containing the block. Such a post still appears on overview maps if its location is enabled and public.
 
@@ -113,6 +114,10 @@ With the position setting "Not automatically" a location is only shown in posts 
 Requires PHP 8.3 and WordPress 6.4. Google Maps is no longer developed further; websites which use it keep it.
 
 == Changelog ==
+
+= 1.21.0 =
+* new: the block "Geolocation Map" can show the posts of a period only: from a date to a date, this year, last year or the last days.
+* new: the line "Posted from" above a location can be replaced by your own text or by the address alone, or left out above a map; for all posts in the settings and for a single post in the block "Post Location".
 
 = 1.20.0 =
 * new: existing posts without a location can get the location of their featured image, read once in the background from the settings page.

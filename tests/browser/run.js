@@ -18,6 +18,7 @@ const { spawnSync } = require( 'node:child_process' );
 // many new tiles from the OpenStreetMap servers; the screenshots, which check nothing.
 const CHECKS = [
 	'test-api-location',
+	'test-block-period',
 	'test-block-preview',
 	'test-block',
 	'test-bulk-location',
@@ -31,6 +32,7 @@ const CHECKS = [
 	'test-languages',
 	'test-lazy-library',
 	'test-location-block',
+	'test-location-line',
 	'test-map-link-align',
 	'test-map-link',
 	'test-osm-proxy-fallback',

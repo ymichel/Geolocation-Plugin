@@ -42,6 +42,8 @@ function geolocation_get_settings_definition(): array {
 		'geolocation_default_zoom'         => array( 'integer', 'absint', '16' ),
 		'geolocation_map_position'         => array( 'string', 'geolocation_sanitize_position', 'after' ),
 		'geolocation_map_display'          => array( 'string', 'geolocation_sanitize_display', 'map' ),
+		'geolocation_location_line'        => array( 'string', 'geolocation_sanitize_location_line', 'default' ),
+		'geolocation_location_text'        => array( 'string', 'sanitize_text_field', null ),
 		'geolocation_wp_pin'               => array( 'string', 'sanitize_text_field', null ),
 		'geolocation_map_link'             => array( 'string', 'sanitize_text_field', null ),
 		'geolocation_map_link_notice'      => array( 'string', 'sanitize_text_field', null ),
@@ -125,6 +127,16 @@ function geolocation_sanitize_position( mixed $value ): string {
  */
 function geolocation_sanitize_display( mixed $value ): string {
 	return in_array( $value, array( 'plain', 'link', 'map', 'debug' ), true ) ? $value : 'map';
+}
+
+/**
+ * Only allow the supported lines with the location to be stored.
+ *
+ * @param mixed $value The submitted line: "default", "custom", "address" or "none".
+ * @return string
+ */
+function geolocation_sanitize_location_line( mixed $value ): string {
+	return in_array( $value, array( 'default', 'custom', 'address', 'none' ), true ) ? $value : 'default';
 }
 
 /**
