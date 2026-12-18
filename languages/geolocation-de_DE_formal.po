@@ -503,8 +503,8 @@ msgstr "Google Maps wird nicht mehr weiterentwickelt und nur noch Websites angeb
 msgid "Maps"
 msgstr "Karten"
 
-msgid "Insert the block \"Geolocation Map\" into a page or a post to show a map with the locations of your posts. In the settings of the block you choose categories and tags, the size of the map, a fixed zoom level and the route between the locations."
-msgstr "F&uuml;gen Sie den Block \"Geolocation-Karte\" in eine Seite oder einen Beitrag ein, um eine Karte mit den Orten Ihrer Beitr&auml;ge zu zeigen. In den Einstellungen des Blocks w&auml;hlen Sie Kategorien und Schlagw&ouml;rter, die Gr&ouml;&szlig;e der Karte, eine feste Zoomstufe und die Route zwischen den Orten."
+msgid "Insert the block \"Geolocation Map\" into a page or a post to show a map with the locations of your posts. In the settings of the block you choose categories, tags and a period, the size of the map, a fixed zoom level and the route between the locations."
+msgstr "F&uuml;gen Sie den Block \"Geolocation-Karte\" in eine Seite oder einen Beitrag ein, um eine Karte mit den Orten Ihrer Beitr&auml;ge zu zeigen. In den Einstellungen des Blocks w&auml;hlen Sie Kategorien, Schlagw&ouml;rter und einen Zeitraum, die Gr&ouml;&szlig;e der Karte, eine feste Zoomstufe und die Route zwischen den Orten."
 
 msgid "The route follows the publication dates of the posts, oldest first. Choose a category to show the route of a single trip."
 msgstr "Die Route folgt den Ver&ouml;ffentlichungsdaten der Beitr&auml;ge, &auml;ltester zuerst. W&auml;hlen Sie eine Kategorie, um die Route einer einzelnen Reise zu zeigen."
@@ -545,3 +545,67 @@ msgstr "Keine Seite und kein Beitrag enth&auml;lt den Shortcode."
 #, php-format
 msgid "Pages and posts with the shortcode: %s"
 msgstr "Seiten und Beitr&auml;ge mit dem Shortcode: %s"
+
+msgid "Period"
+msgstr "Zeitraum"
+
+msgid "Chooses the posts by their publication date."
+msgstr "W&auml;hlt die Beitr&auml;ge nach ihrem Ver&ouml;ffentlichungsdatum aus."
+
+msgid "All posts"
+msgstr "Alle Beitr&auml;ge"
+
+msgid "From a date to a date"
+msgstr "Von Datum bis Datum"
+
+msgid "This year"
+msgstr "Dieses Jahr"
+
+msgid "Last year"
+msgstr "Letztes Jahr"
+
+msgid "The last days"
+msgstr "Die letzten Tage"
+
+msgid "From"
+msgstr "Von"
+
+msgid "To"
+msgstr "Bis"
+
+msgid "Both days are included. Leave a field empty to set no limit on that side."
+msgstr "Beide Tage z&auml;hlen mit. Lassen Sie ein Feld leer, um auf dieser Seite keine Grenze zu setzen."
+
+msgid "Number of days"
+msgstr "Anzahl der Tage"
+
+msgid "Today is included."
+msgstr "Der heutige Tag z&auml;hlt mit."
+
+msgid "Line with the location"
+msgstr "Zeile mit dem Ort"
+
+msgid "Default: \"Posted from\" and the address"
+msgstr "Standard: \"Geschrieben aus\" und die Adresse"
+
+msgid "Own text before the address:"
+msgstr "Eigener Text vor der Adresse:"
+
+msgid "Own text"
+msgstr "Eigener Text"
+
+msgid "Only the address"
+msgstr "Nur die Adresse"
+
+msgid "No line"
+msgstr "Keine Zeile"
+
+msgid "Without a line only the map is shown; a location shown as text or link keeps the address."
+msgstr "Ohne Zeile wird nur die Karte gezeigt; ein Ort als Text oder Link beh&auml;lt die Adresse."
+
+msgid "Default text"
+msgstr "Standardtext"
+
+msgid "Shown before the address, e.g. \"Event in\". Empty: the text of the plugin settings."
+msgstr "Steht vor der Adresse, z. B. \"Veranstaltung in\". Leer: der Text aus den Plugin-Einstellungen."
+

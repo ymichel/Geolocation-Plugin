@@ -8,7 +8,7 @@ Since WordPress needs a different [readme.txt](readme.txt), the core information
 
 ## Overview maps on pages
 
-Insert the block "Geolocation Map" into a page or a post to show a map with the locations of your posts. Categories, tags, width, height, zoom and route are chosen in the settings of the block, and the editor shows the map as a preview. A page can contain several maps.
+Insert the block "Geolocation Map" into a page or a post to show a map with the locations of your posts. Categories, tags, the period of publication, width, height, zoom and route are chosen in the settings of the block, and the editor shows the map as a preview. A page can contain several maps.
 
 ## Pre-caching tiles
 
@@ -35,7 +35,7 @@ A post can carry the track of a GPX file, e.g. the recording of a hike or a bike
 
 ## Block "Post Location"
 
-In a post the block "Post Location" shows the location of the post wherever you place it, as text, as link with a map on hover or as map with its own size. The editor shows a preview of the saved location. The automatic output before or after the post is omitted for posts using the block.
+In a post the block "Post Location" shows the location of the post wherever you place it, as text, as link with a map on hover or as map with its own size. The editor shows a preview of the saved location. The automatic output before or after the post is omitted for posts using the block. The line above the location, "Posted from" and the address by default, can be replaced by your own text, by the address alone or, above a map, left out; in the settings for all posts and in the block for a single post.
 
 With the position setting "Not automatically" a location is only shown in posts containing the block. Such a post still appears on overview maps if its location is enabled and public.
 

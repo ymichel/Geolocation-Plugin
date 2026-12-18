@@ -64,6 +64,71 @@
 		} );
 	}
 
+	// Choose the posts by their publication date: between two days, or a period which moves on with the calendar.
+	function PeriodSelect( props ) {
+		var attributes = props.attributes;
+		var gap        = el( 'div', { style: { height: '16px' } } );
+
+		function dateField( name, help ) {
+			return el( components.TextControl, {
+				label: i18n[ name ],
+				help: help,
+				type: 'date',
+				value: attributes[ name ],
+				onChange: function ( value ) {
+					var change = {};
+					change[ name ] = value;
+					props.onChange( change );
+				},
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true
+			} );
+		}
+
+		return el( wp.element.Fragment, null,
+			el( components.SelectControl, {
+				label: i18n.period,
+				help: i18n.periodHelp,
+				value: attributes.period,
+				options: [
+					{ value: '', label: i18n.periodAll },
+					{ value: 'fixed', label: i18n.periodFixed },
+					{ value: 'this_year', label: i18n.thisYear },
+					{ value: 'last_year', label: i18n.lastYear },
+					{ value: 'last_days', label: i18n.lastDays }
+				],
+				onChange: function ( value ) {
+					props.onChange( { period: value } );
+				},
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true
+			} ),
+			attributes.period === 'fixed' ? el( wp.element.Fragment, null,
+				gap,
+				dateField( 'dateFrom' ),
+				gap,
+				dateField( 'dateTo', i18n.dateHelp )
+			) : null,
+			attributes.period === 'last_days' ? el( wp.element.Fragment, null,
+				gap,
+				el( components.TextControl, {
+					label: i18n.days,
+					help: i18n.daysHelp,
+					type: 'number',
+					min: 1,
+					max: 36500,
+					placeholder: String( settings.days ),
+					value: attributes.days || '',
+					onChange: function ( value ) {
+						props.onChange( { days: parseInt( value, 10 ) || 0 } );
+					},
+					__next40pxDefaultSize: true,
+					__nextHasNoMarginBottom: true
+				} )
+			) : null
+		);
+	}
+
 	// The preview of a block: a small page of the plugin, shown in a frame, which runs the scripts of the website.
 	// The frame only reacts to the mouse while the block is selected, so a click on it selects the block.
 	function Preview( props ) {
@@ -155,7 +220,8 @@
 						set( { tags: ids } );
 					}
 				} ),
-				el( 'p', { className: 'components-base-control__help', style: { marginTop: '8px' } }, i18n.postsHelp )
+				el( 'p', { className: 'components-base-control__help', style: { marginTop: '8px' } }, i18n.postsHelp ),
+				el( PeriodSelect, { attributes: attributes, onChange: set } )
 			),
 			el( components.PanelBody, { title: i18n.map },
 				el( components.TextControl, {
@@ -258,6 +324,34 @@
 					__next40pxDefaultSize: true,
 					__nextHasNoMarginBottom: true
 				} ),
+				el( 'div', { style: { height: '16px' } } ),
+				el( components.SelectControl, {
+					label: i18n.line,
+					value: attributes.line,
+					options: [
+						{ value: '', label: i18n.asSettings },
+						{ value: 'default', label: i18n.lineDefault },
+						{ value: 'custom', label: i18n.lineCustom },
+						{ value: 'address', label: i18n.lineAddress },
+						{ value: 'none', label: i18n.lineNone }
+					],
+					onChange: function ( value ) {
+						set( { line: value } );
+					},
+					__next40pxDefaultSize: true,
+					__nextHasNoMarginBottom: true
+				} ),
+				attributes.line === 'custom' ? el( 'div', { style: { height: '16px' } } ) : null,
+				attributes.line === 'custom' ? el( components.TextControl, {
+					label: i18n.lineCustom,
+					help: i18n.lineTextHelp,
+					value: attributes.lineText,
+					onChange: function ( value ) {
+						set( { lineText: value } );
+					},
+					__next40pxDefaultSize: true,
+					__nextHasNoMarginBottom: true
+				} ) : null,
 				el( 'div', { style: { height: '16px' } } ),
 				el( components.SelectControl, {
 					label: i18n.mapLink,

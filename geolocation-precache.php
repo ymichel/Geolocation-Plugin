@@ -199,7 +199,7 @@ function geolocation_get_overview_maps( WP_Post $post ): array {
 			if ( isset( $block['blockName'] ) && 'geolocation/map' === $block['blockName'] ) {
 				$attributes = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
 				$maps[]     = array(
-					'atts'   => geolocation_sanitize_map_atts( geolocation_block_to_map_atts( $attributes ) ),
+					'atts'   => geolocation_get_block_map_atts( $attributes ),
 					'legacy' => false,
 					'wide'   => isset( $attributes['align'] ) && in_array( $attributes['align'], array( 'wide', 'full' ), true ),
 				);
@@ -233,7 +233,7 @@ function geolocation_get_overview_points( array $map, int $page_id ): array {
 	}
 	$points     = array();
 	$with_track = array();
-	foreach ( get_posts( geolocation_page_query_args( $category_ids, $tag_ids ) ) as $geo_post ) {
+	foreach ( get_posts( geolocation_page_query_args( $category_ids, $tag_ids, $atts['from'] ?? '', $atts['to'] ?? '' ) ) as $geo_post ) {
 		$latitude  = geolocation_clean_coordinate( get_post_meta( $geo_post->ID, 'geo_latitude', true ) );
 		$longitude = geolocation_clean_coordinate( get_post_meta( $geo_post->ID, 'geo_longitude', true ) );
 		// Visitors only see locations which are enabled and public.

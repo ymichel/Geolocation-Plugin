@@ -134,5 +134,13 @@ function update_option( $name, $value ) {
 	return true;
 }
 
+function esc_html__( $text, $domain = 'default' ) {
+	return esc_html( $text );
+}
+
+function wp_date( $format, $timestamp = null ) {
+	return gmdate( $format, $timestamp ?? time() );
+}
+
 require_once dirname( __DIR__ ) . '/geolocation.php';
 require_once dirname( __DIR__ ) . '/geolocation-map-provider-osm.php';

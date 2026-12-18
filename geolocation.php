@@ -3,7 +3,7 @@
  * Plugin Name: Geolocation
  * Plugin URI: https://wordpress.org/extend/plugins/geolocation/
  * Description: Displays post geotag information on an embedded map.
- * Version: 1.20.0
+ * Version: 1.21.0
  * Author: Yann Michel
  * Author URI: https://github.com/ymichel/Geolocation-Plugin/
  * Requires at least: 6.4
@@ -33,8 +33,10 @@
 */
 
 define( 'GEOLOCATION__PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'GEOLOCATION__VERSION', '1.20.0' );
+define( 'GEOLOCATION__VERSION', '1.21.0' );
 define( 'GEOLOCATION__UPDATE_BATCH_SIZE', 10 );
+// The number of days an overview map with the period "The last days" starts with.
+define( 'GEOLOCATION__PERIOD_DAYS', 30 );
 
 add_action( 'init', 'geolocation_languages_init' );
 add_action( 'init', 'geolocation_register_block' );
@@ -856,9 +858,11 @@ function geolocation_get_term_ids( string $terms, string $taxonomy ): array {
  *
  * @param array<int, int> $category_ids The ids of the categories to filter for (empty = all).
  * @param array<int, int> $tag_ids The ids of the tags to filter for (empty = all).
+ * @param string          $from The first day of publication as Y-m-d (empty = no limit).
+ * @param string          $to The last day of publication as Y-m-d (empty = no limit).
  * @return array<string, mixed>
  */
-function geolocation_page_query_args( array $category_ids, array $tag_ids = array() ): array {
+function geolocation_page_query_args( array $category_ids, array $tag_ids = array(), string $from = '', string $to = '' ): array {
 	$args = array(
 		'post_type'      => 'post',
 		'posts_per_page' => -1,
@@ -881,6 +885,16 @@ function geolocation_page_query_args( array $category_ids, array $tag_ids = arra
 	}
 	if ( ! empty( $tag_ids ) ) {
 		$args['tag__in'] = array_map( 'intval', (array) $tag_ids );
+	}
+	$period = array_filter(
+		array(
+			'after'  => $from,
+			'before' => $to,
+		)
+	);
+	if ( ! empty( $period ) ) {
+		// Both days are included, from their first to their last second.
+		$args['date_query'] = array( array_merge( $period, array( 'inclusive' => true ) ) );
 	}
 	return $args;
 }
@@ -932,15 +946,18 @@ function geolocation_display_location( mixed $content ): string {
  *
  * The posts can be limited by the shortcode attributes "cat" and "tag". Without a "cat"
  * attribute the page's custom field "category" (a category name) is used, as in former versions.
+ * The block can also limit them to a period, see geolocation_get_period().
  * The result is cached until a post is saved or deleted, at most for one hour.
  *
- * @param array<string, string> $atts The cleaned shortcode attributes.
+ * @param array<string, string> $atts The cleaned attributes of the shortcode or the block.
  * @param bool                  $use_custom_field Whether the page's custom field "category" is used without a "cat" attribute.
  * @return array<string, mixed> The category, its id, the number of posts having coordinates and the markers.
  */
 function geolocation_get_page_markers( array $atts = array(), bool $use_custom_field = true ): array {
 	$categories = isset( $atts['cat'] ) ? (string) $atts['cat'] : '';
 	$tags       = isset( $atts['tag'] ) ? (string) $atts['tag'] : '';
+	$from       = $atts['from'] ?? '';
+	$to         = $atts['to'] ?? '';
 	$legacy     = false;
 	if ( '' === $categories && $use_custom_field ) {
 		$categories = (string) get_post_meta( (int) get_the_ID(), 'category', true );
@@ -948,7 +965,7 @@ function geolocation_get_page_markers( array $atts = array(), bool $use_custom_f
 	}
 	// Tracks are only needed for a map showing the route.
 	$tracks    = ! empty( $atts['route'] );
-	$cache_key = 'geolocation_pm6_' . md5( get_option( 'geolocation_markers_version' ) . '|' . $categories . '|' . $tags . '|' . ( is_user_logged_in() ? '1' : '0' ) . ( $legacy ? '|legacy' : '' ) . ( $tracks ? '|tracks' . (int) get_option( 'geolocation_track_trim' ) : '' ) . ( geolocation_track_shows( 'figures' ) ? '' : '|nofigures' ) );
+	$cache_key = 'geolocation_pm6_' . md5( get_option( 'geolocation_markers_version' ) . '|' . $categories . '|' . $tags . '|' . ( is_user_logged_in() ? '1' : '0' ) . ( $legacy ? '|legacy' : '' ) . ( $tracks ? '|tracks' . (int) get_option( 'geolocation_track_trim' ) : '' ) . ( geolocation_track_shows( 'figures' ) ? '' : '|nofigures' ) . ( '' !== $from . $to ? '|period' . $from . '/' . $to : '' ) );
 	$result    = get_transient( $cache_key );
 	if ( is_array( $result ) && isset( $result['markers'] ) ) {
 		return $result;
@@ -964,7 +981,7 @@ function geolocation_get_page_markers( array $atts = array(), bool $use_custom_f
 		// The same query as get_posts() runs: without sticky posts and without filters of other plugins.
 		$query = new WP_Query(
 			array_merge(
-				geolocation_page_query_args( $category_ids, $tag_ids ),
+				geolocation_page_query_args( $category_ids, $tag_ids, $from, $to ),
 				array(
 					'ignore_sticky_posts' => true,
 					'suppress_filters'    => true,
@@ -1121,6 +1138,32 @@ function geolocation_replace_shortcode( string $content, string $replacement ): 
 }
 
 /**
+ * Build the line shown with the location of a post, e.g. "Posted from Cologne, Germany".
+ *
+ * @param string $address The address of the location.
+ * @param string $display How the location is shown: "plain", "link" or "map".
+ * @param string $line "default", "custom" (own text before the address), "address" or "none"; anything else for the setting.
+ * @param string $text The own text for "custom"; empty for the text of the setting.
+ * @return string The escaped line, or an empty string if no line is shown.
+ */
+function geolocation_location_line( string $address, string $display, string $line = '', string $text = '' ): string {
+	if ( ! in_array( $line, array( 'default', 'custom', 'address', 'none' ), true ) ) {
+		$line = (string) get_option( 'geolocation_location_line' );
+	}
+	$text = trim( '' !== trim( $text ) ? $text : (string) get_option( 'geolocation_location_text' ) );
+	// Plain text and a link need words: without a line they show the address.
+	if ( 'none' === $line && 'map' !== $display ) {
+		$line = 'address';
+	}
+	return match ( $line ) {
+		'none'    => '',
+		'address' => esc_html( $address ),
+		'custom'  => esc_html( trim( $text . ' ' . $address ) ),
+		default   => esc_html__( 'Posted from ', 'geolocation' ) . esc_html( $address ) . ( 'map' === $display ? ':' : '.' ),
+	};
+}
+
+/**
  * Build the output of the location of a post.
  *
  * The scripts and styles for maps are only enqueued if a location is actually shown.
@@ -1130,7 +1173,8 @@ function geolocation_replace_shortcode( string $content, string $replacement ): 
  * @param int                   $width The width of the map in pixels, 0 for the width of the settings.
  * @param int                   $height The height of the map in pixels, 0 for the height of the settings.
  * @param array<string, string> $track "figures", "profile" and "link": "show" or "hide" to overrule the settings for the track details
- *                      and the link to the external map.
+ *                      and the link to the external map; "line" and "lineText" to overrule the line with the location,
+ *                      see geolocation_location_line().
  * @return string The HTML, or an empty string if the location may not be shown.
  */
 function geolocation_get_location_html( WP_Post $post, string $display = '', int $width = 0, int $height = 0, array $track = array() ): string {
@@ -1157,7 +1201,6 @@ function geolocation_get_location_html( WP_Post $post, string $display = '', int
 	$map_width = $width >= 50 ? (int) $width : (int) get_option( 'geolocation_map_width' );
 	// The link which opens the location in the map service of the provider, if it is switched on.
 	$show_link = geolocation_map_link_shows( isset( $track['link'] ) ? (string) $track['link'] : '' );
-	$posted_at = esc_html__( 'Posted from ', 'geolocation' ) . esc_html( $address );
 	if ( ! in_array( $display, array( 'plain', 'link', 'map' ), true ) ) {
 		$display = (string) get_option( 'geolocation_map_display' );
 	}
@@ -1165,19 +1208,20 @@ function geolocation_get_location_html( WP_Post $post, string $display = '', int
 		// Strict privacy mode without a working proxy: show the text only.
 		$display = 'plain';
 	}
+	$posted_at = geolocation_location_line( $address, $display, (string) ( $track['line'] ?? '' ), (string) ( $track['lineText'] ?? '' ) );
 	switch ( $display ) {
 		case 'plain':
-			$html = '<div class="geolocation-plain" id="geolocation' . $post->ID . '">' . $posted_at . '.</div>' . ( $show_link ? geolocation_get_map_link( $latitude, $longitude ) : '' ) . geolocation_get_track_details( $post->ID, $figures );
+			$html = '<div class="geolocation-plain" id="geolocation' . $post->ID . '">' . $posted_at . '</div>' . ( $show_link ? geolocation_get_map_link( $latitude, $longitude ) : '' ) . geolocation_get_track_details( $post->ID, $figures );
 			wp_enqueue_style( 'geolocation_css', plugins_url( 'style.css', __FILE__ ), array(), GEOLOCATION__VERSION, 'all' );
 			break;
 		case 'link':
-			$html = '<div><a class="geolocation-link" href="#" id="geolocation' . $post->ID . '" data-geolocation="' . esc_attr( $latitude . ',' . $longitude ) . '" onclick="return false;">' . $posted_at . '.</a></div>' . ( $show_link ? geolocation_get_map_link( $latitude, $longitude ) : '' ) . geolocation_get_track_details( $post->ID, $figures );
+			$html = '<div><a class="geolocation-link" href="#" id="geolocation' . $post->ID . '" data-geolocation="' . esc_attr( $latitude . ',' . $longitude ) . '" onclick="return false;">' . $posted_at . '</a></div>' . ( $show_link ? geolocation_get_map_link( $latitude, $longitude ) : '' ) . geolocation_get_track_details( $post->ID, $figures );
 			// The popup map shown while hovering a location link.
 			add_action( 'wp_footer', 'geolocation_add_geo_div' );
 			geolocation_enqueue_front();
 			break;
 		case 'map':
-			$html = '<div class="geolocation-link" id="geolocation' . $post->ID . '">' . $posted_at . ':</div>' . geolocation_get_geo_div( $post->ID, $latitude . ',' . $longitude, geolocation_get_track( $post->ID ), $width, $height ) . ( $show_link ? geolocation_get_map_link( $latitude, $longitude, $map_width ) : '' ) . geolocation_get_track_details( $post->ID, $figures, $profile, $map_width );
+			$html = ( '' === $posted_at ? '' : '<div class="geolocation-link" id="geolocation' . $post->ID . '">' . $posted_at . '</div>' ) . geolocation_get_geo_div( $post->ID, $latitude . ',' . $longitude, geolocation_get_track( $post->ID ), $width, $height ) . ( $show_link ? geolocation_get_map_link( $latitude, $longitude, $map_width ) : '' ) . geolocation_get_track_details( $post->ID, $figures, $profile, $map_width );
 			geolocation_enqueue_front();
 			break;
 		case 'debug':

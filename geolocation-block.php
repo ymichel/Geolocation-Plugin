@@ -48,6 +48,24 @@ function geolocation_register_block(): void {
 					'items'   => array( 'type' => 'integer' ),
 					'default' => array(),
 				),
+				// The posts by their publication date, see geolocation_get_period().
+				'period'     => array(
+					'type'    => 'string',
+					'enum'    => array( '', 'fixed', 'this_year', 'last_year', 'last_days' ),
+					'default' => '',
+				),
+				'dateFrom'   => array(
+					'type'    => 'string',
+					'default' => '',
+				),
+				'dateTo'     => array(
+					'type'    => 'string',
+					'default' => '',
+				),
+				'days'       => array(
+					'type'    => 'integer',
+					'default' => GEOLOCATION__PERIOD_DAYS,
+				),
 				'width'      => array(
 					'type'    => 'string',
 					'default' => '',
@@ -83,34 +101,44 @@ function geolocation_register_block(): void {
 			'icon'            => 'location',
 			'keywords'        => array( 'geolocation', 'map', 'track' ),
 			'attributes'      => array(
-				'display' => array(
+				'display'  => array(
 					'type'    => 'string',
 					'enum'    => array( '', 'plain', 'link', 'map' ),
 					'default' => '',
 				),
-				'width'   => array(
+				'width'    => array(
 					'type'    => 'integer',
 					'default' => 0,
 				),
-				'height'  => array(
+				'height'   => array(
 					'type'    => 'integer',
 					'default' => 0,
 				),
 				// The details of the track: empty for the plugin settings, or "show" / "hide".
-				'figures' => array(
+				'figures'  => array(
 					'type'    => 'string',
 					'enum'    => array( '', 'show', 'hide' ),
 					'default' => '',
 				),
-				'profile' => array(
+				'profile'  => array(
 					'type'    => 'string',
 					'enum'    => array( '', 'show', 'hide' ),
 					'default' => '',
 				),
 				// The link to the external map: empty for the plugin setting, or "show" / "hide".
-				'link'    => array(
+				'link'     => array(
 					'type'    => 'string',
 					'enum'    => array( '', 'show', 'hide' ),
+					'default' => '',
+				),
+				// The line with the location: empty for the plugin setting, see geolocation_location_line().
+				'line'     => array(
+					'type'    => 'string',
+					'enum'    => array( '', 'default', 'custom', 'address', 'none' ),
+					'default' => '',
+				),
+				'lineText' => array(
+					'type'    => 'string',
 					'default' => '',
 				),
 			),
@@ -147,6 +175,7 @@ function geolocation_get_block_data(): array {
 		'width'   => (int) get_option( 'geolocation_map_width_page' ),
 		'height'  => (int) get_option( 'geolocation_map_height_page' ),
 		'display' => (string) get_option( 'geolocation_map_display' ),
+		'days'    => GEOLOCATION__PERIOD_DAYS,
 		// The blocks are previewed by a small page of their own, which runs the scripts of the website.
 		'preview' => add_query_arg(
 			array(
@@ -164,6 +193,12 @@ function geolocation_get_block_data(): array {
 				'figures'       => __( 'Key figures of the track', 'geolocation' ),
 				'profile'       => __( 'Elevation profile', 'geolocation' ),
 				'mapLink'       => __( 'Link to the external map', 'geolocation' ),
+				'line'          => __( 'Line with the location', 'geolocation' ),
+				'lineDefault'   => __( 'Default text', 'geolocation' ),
+				'lineCustom'    => __( 'Own text', 'geolocation' ),
+				'lineAddress'   => __( 'Only the address', 'geolocation' ),
+				'lineNone'      => __( 'No line', 'geolocation' ),
+				'lineTextHelp'  => __( 'Shown before the address, e.g. "Event in". Empty: the text of the plugin settings.', 'geolocation' ),
 				'show'          => __( 'Show', 'geolocation' ),
 				'hide'          => __( 'Hide', 'geolocation' ),
 				'locationHelp'  => __( 'The location of this post is shown here, as set in the Geolocation box below the editor.', 'geolocation' ),
@@ -178,6 +213,18 @@ function geolocation_get_block_data(): array {
 				'categories'    => __( 'Categories', 'geolocation' ),
 				'tags'          => __( 'Tags', 'geolocation' ),
 				'postsHelp'     => __( 'Leave both empty to show all posts with a location.', 'geolocation' ),
+				'period'        => __( 'Period', 'geolocation' ),
+				'periodHelp'    => __( 'Chooses the posts by their publication date.', 'geolocation' ),
+				'periodAll'     => __( 'All posts', 'geolocation' ),
+				'periodFixed'   => __( 'From a date to a date', 'geolocation' ),
+				'thisYear'      => __( 'This year', 'geolocation' ),
+				'lastYear'      => __( 'Last year', 'geolocation' ),
+				'lastDays'      => __( 'The last days', 'geolocation' ),
+				'dateFrom'      => __( 'From', 'geolocation' ),
+				'dateTo'        => __( 'To', 'geolocation' ),
+				'dateHelp'      => __( 'Both days are included. Leave a field empty to set no limit on that side.', 'geolocation' ),
+				'days'          => __( 'Number of days', 'geolocation' ),
+				'daysHelp'      => __( 'Today is included.', 'geolocation' ),
 				'map'           => __( 'Map', 'geolocation' ),
 				'width'         => __( 'Width', 'geolocation' ),
 				'widthHelp'     => __( 'In pixels or percent, e.g. 600 or 100%. Empty: the value from the plugin settings.', 'geolocation' ),
@@ -228,13 +275,68 @@ function geolocation_block_to_map_atts( mixed $attributes ): array {
 }
 
 /**
+ * Clean a day chosen in the block.
+ *
+ * @param mixed $day The day as set by the date field.
+ * @return string The day as Y-m-d, or an empty string if it is not a valid one.
+ */
+function geolocation_sanitize_day( mixed $day ): string {
+	if ( ! is_string( $day ) || 1 !== preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/D', $day, $matches ) ) {
+		return '';
+	}
+	return checkdate( (int) $matches[2], (int) $matches[3], (int) $matches[1] ) ? $day : '';
+}
+
+/**
+ * Turn the period chosen in the block into the first and the last day of publication.
+ *
+ * @param array<string, mixed> $attributes The attributes of the block.
+ * @param string               $today The current day of the website as Y-m-d.
+ * @return array{from: string, to: string} The days as Y-m-d, both included. Empty: no limit on that side.
+ */
+function geolocation_get_period( array $attributes, string $today ): array {
+	$year = (int) substr( $today, 0, 4 );
+	$days = isset( $attributes['days'] ) ? min( 36500, (int) $attributes['days'] ) : 0;
+	$days = $days < 1 ? GEOLOCATION__PERIOD_DAYS : $days;
+
+	list( $from, $to ) = match ( $attributes['period'] ?? '' ) {
+		'fixed'     => array( geolocation_sanitize_day( $attributes['dateFrom'] ?? '' ), geolocation_sanitize_day( $attributes['dateTo'] ?? '' ) ),
+		'this_year' => array( $year . '-01-01', $year . '-12-31' ),
+		'last_year' => array( ( $year - 1 ) . '-01-01', ( $year - 1 ) . '-12-31' ),
+		// Today is one of these days.
+		'last_days' => array( ( new DateTimeImmutable( $today ) )->modify( '-' . ( $days - 1 ) . ' days' )->format( 'Y-m-d' ), $today ),
+		default     => array( '', '' ),
+	};
+	return array(
+		'from' => $from,
+		'to'   => $to,
+	);
+}
+
+/**
+ * Clean the attributes of the block "Geolocation Map".
+ *
+ * Besides the attributes of the shortcode they contain the period, which only the block offers.
+ *
+ * @param mixed $attributes The attributes of the block; anything but an array counts as no attributes.
+ * @return array<string, string> The attributes of geolocation_sanitize_map_atts() and the days "from" and "to".
+ */
+function geolocation_get_block_map_atts( mixed $attributes ): array {
+	$attributes = is_array( $attributes ) ? $attributes : array();
+	return array_merge(
+		geolocation_sanitize_map_atts( geolocation_block_to_map_atts( $attributes ) ),
+		geolocation_get_period( $attributes, (string) wp_date( 'Y-m-d' ) )
+	);
+}
+
+/**
  * Render the block "Geolocation Map".
  *
  * @param array<string, mixed> $attributes The attributes of the block.
  * @return string The HTML of the map, or an empty string if there is nothing to show.
  */
 function geolocation_render_block( array $attributes ): string {
-	$atts = geolocation_sanitize_map_atts( geolocation_block_to_map_atts( $attributes ) );
+	$atts = geolocation_get_block_map_atts( $attributes );
 	// The custom field "category" of a page only belongs to the shortcode.
 	$result = geolocation_get_page_markers( $atts, false );
 	$map    = geolocation_get_page_map( $atts, $result, 0, wp_unique_id( 'geolocation-map-' ) );
@@ -296,7 +398,7 @@ function geolocation_block_preview(): void {
 			$min_height = (int) get_option( 'geolocation_map_height' ) + 110;
 		}
 	} else {
-		$atts  = geolocation_sanitize_map_atts( geolocation_block_to_map_atts( $attributes ) );
+		$atts  = geolocation_get_block_map_atts( $attributes );
 		$html  = geolocation_get_page_map( $atts, geolocation_get_page_markers( $atts, false ), 0, 'geolocation-map-preview' );
 		$empty = __( 'No post with a visible location matches these settings.', 'geolocation' );
 	}
